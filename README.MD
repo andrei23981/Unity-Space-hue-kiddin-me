@@ -29,5 +29,3 @@ git add .
 git commit -m "Descriere scurta a modificarilor"
 git push
 ```
-
-> **Sfat:** Evitați să modificați doi colegi aceeași scenă (`.unity`) în același timp pentru a preveni conflictele la merge.
