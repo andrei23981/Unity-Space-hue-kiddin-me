@@ -1,5 +1,6 @@
 # Hue Kiddin' Me?
 
+* **Google Drive common storage** (https://drive.google.com/drive/folders/1l84twMw53w8k1nVRivUfjJEb_o5m9nZG?usp=drive_link)
 
 ## Cerințe
 * versiunea exactă **Unity `6000.3.30f1` (6.3 LTS)** 

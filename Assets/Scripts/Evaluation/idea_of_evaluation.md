@@ -16,3 +16,16 @@
 1. **Notarea:** `clef-flash` analizează desenul și trimite nota împreună cu greșeala principală.
 2. **Alegerea sfatului:** Dacă jucătorul nu a trecut nivelul, agentul RL analizează scorurile și încercările anterioare, apoi alege cea mai potrivită recomandare din strategia echipei.
 3. **Adaptarea în timp:** La următoarea încercare, agentul primește ca recompensă diferența de punctaj (`scor_nou - scor_vechi`) și învață ce tip de ajutor funcționează cel mai bine pentru fiecare tip de jucător.
+
+## Structura `EvaluationModel`
+
+```text
+Assets/Scripts/Evaluation/
+├── ClefEvaluator.cs
+└── EvaluationFlowController.cs
+```
+
+| Fișier | Ce implementează |
+| :--- | :--- |
+| **`ClefEvaluator.cs`** | Include structurile de date JSON, convertește desenul de pe canvas în Base64, apelează API-ul `clef-flash` de la Cloudflare prin `UnityWebRequest` și returnează scorul (0–100). |
+| **`EvaluationFlowController.cs`** | Leagă evaluarea de UI-ul jocului: verifică dacă scorul atinge pragul de trecere și direcționează jucătorul spre *Salvare lucrare* sau reluarea desenului. |
