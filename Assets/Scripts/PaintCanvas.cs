@@ -1,11 +1,16 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.IO;
 
 [RequireComponent(typeof(Renderer))]
 public class PaintCanvas : MonoBehaviour
 {
-    [Header("Stare Activare")]
+    [Header("Stare Activare & Sloturi")]
     public bool canDraw = false;
+    [Min(1)]
+    public int currentSlot = 1;
+    [Min(1)]
+    public int totalSlots = 5;
 
     [Header("Setări Pânză (Rezoluție)")]
     public int textureWidth = 1024;
@@ -45,13 +50,25 @@ public class PaintCanvas : MonoBehaviour
     {
         mainCamera = Camera.main;
 
-        texture = new Texture2D(textureWidth, textureHeight, TextureFormat.RGBA32, false);
+        // Detectam automat daca exista deja mai multe sloturi salvate pe disc
+        int existingCount = GetSavedSlotsCount();
+        if (existingCount > totalSlots)
+            totalSlots = existingCount;
+
+        texture = new Texture2D(textureWidth, textureHeight, TextureFormat.RGB24, false);
         texture.filterMode = FilterMode.Bilinear;
+        texture.wrapMode = TextureWrapMode.Clamp;
 
-        meshRenderer.material.mainTexture = texture;
+        Material mat = meshRenderer.material;
+        mat.mainTexture = texture;
+        if (mat.HasProperty("_BaseMap"))
+            mat.SetTexture("_BaseMap", texture);
+
+        mat.color = Color.white;
+        if (mat.HasProperty("_BaseColor"))
+            mat.SetColor("_BaseColor", Color.white);
+
         ClearCanvas();
-
-        // Ascunde Quad-ul la începutul jocului până apeși F
         SetBoardVisible(false);
     }
 
@@ -59,8 +76,12 @@ public class PaintCanvas : MonoBehaviour
     {
         if (!canDraw || Mouse.current == null) return;
 
-        // Scurtături rapide din taste (1-5 pentru culori, E pentru gumă, C pentru ștergere tot)
-        HandleColorShortcuts();
+        HandleShortcuts();
+
+        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            SaveDrawing();
+        }
 
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
@@ -77,17 +98,25 @@ public class PaintCanvas : MonoBehaviour
         }
     }
 
-    void HandleColorShortcuts()
+    void HandleShortcuts()
     {
         if (Keyboard.current == null) return;
 
+        // Culori (1-5)
         if (Keyboard.current.digit1Key.wasPressedThisFrame) SelectColorByIndex(0);
         if (Keyboard.current.digit2Key.wasPressedThisFrame) SelectColorByIndex(1);
         if (Keyboard.current.digit3Key.wasPressedThisFrame) SelectColorByIndex(2);
         if (Keyboard.current.digit4Key.wasPressedThisFrame) SelectColorByIndex(3);
         if (Keyboard.current.digit5Key.wasPressedThisFrame) SelectColorByIndex(4);
-        if (Keyboard.current.eKey.wasPressedThisFrame) EnableEraser();
+
+        // Guma & Stergere
+        if (Keyboard.current.rKey.wasPressedThisFrame) EnableEraser();
         if (Keyboard.current.cKey.wasPressedThisFrame) ClearCanvas();
+
+        // Navigare prin sloturi (Sageti Sus/Jos sau N pentru slot nou)
+        if (Keyboard.current.upArrowKey.wasPressedThisFrame) NextSlot();
+        if (Keyboard.current.downArrowKey.wasPressedThisFrame) PreviousSlot();
+        if (Keyboard.current.nKey.wasPressedThisFrame) CreateNewSlot();
     }
 
     public void SetBoardVisible(bool visible)
@@ -99,6 +128,7 @@ public class PaintCanvas : MonoBehaviour
     void TryDrawAtMousePosition()
     {
         if (mainCamera == null) mainCamera = Camera.main;
+        if (mainCamera == null) return;
 
         Vector2 mousePos = Mouse.current.position.ReadValue();
         Ray ray = mainCamera.ScreenPointToRay(mousePos);
@@ -170,7 +200,84 @@ public class PaintCanvas : MonoBehaviour
         }
     }
 
-    // --- Metode publice pentru butoanele UI sau taste ---
+    // --- Metode publice pentru UI & Gestionare Sloturi Dinamice ---
+
+    public void SelectSlot(int slot)
+    {
+        if (slot < 1) slot = 1;
+        if (slot > totalSlots) totalSlots = slot;
+
+        currentSlot = slot;
+        Debug.Log($"Slot activ: {currentSlot} / {totalSlots}");
+    }
+
+    public void NextSlot()
+    {
+        int next = currentSlot + 1;
+        if (next > totalSlots) next = 1;
+        SelectSlot(next);
+    }
+
+    public void PreviousSlot()
+    {
+        int prev = currentSlot - 1;
+        if (prev < 1) prev = totalSlots;
+        SelectSlot(prev);
+    }
+
+    // Adauga un slot nou (poti lega aceasta metoda la un buton "+" din UI)
+    public void CreateNewSlot()
+    {
+        totalSlots++;
+        currentSlot = totalSlots;
+        ClearCanvas();
+        Debug.Log($"Slot nou creat! Esti acum pe Slotul {currentSlot} (Total: {totalSlots})");
+    }
+
+    public void LoadSlotIntoCanvas(int slot)
+    {
+        SelectSlot(slot);
+        string path = GetSlotPath(currentSlot);
+
+        if (!File.Exists(path))
+        {
+            ClearCanvas();
+            Debug.Log($"Slotul {currentSlot} este gol (panza curatata).");
+            return;
+        }
+
+        byte[] pngBytes = File.ReadAllBytes(path);
+        texture.LoadImage(pngBytes);
+        texture.Apply();
+        Debug.Log($"Incarcat Slot {currentSlot} pe panza!");
+    }
+
+    public static string GetSlotPath(int slot)
+    {
+        int safeSlot = Mathf.Max(1, slot);
+        return Path.Combine(Application.persistentDataPath, $"desen_slot_{safeSlot}.png");
+    }
+
+    public static int GetSavedSlotsCount()
+    {
+        if (!Directory.Exists(Application.persistentDataPath))
+            return 0;
+
+        string[] files = Directory.GetFiles(Application.persistentDataPath, "desen_slot_*.png");
+        int maxIndex = 0;
+
+        foreach (string file in files)
+        {
+            string fileName = Path.GetFileNameWithoutExtension(file); // ex: desen_slot_4
+            string numberPart = fileName.Replace("desen_slot_", "");
+            if (int.TryParse(numberPart, out int idx) && idx > maxIndex)
+                maxIndex = idx;
+        }
+
+        return maxIndex;
+    }
+
+    // --- Metode publice pentru pensula ---
 
     public void SelectColorByIndex(int index)
     {
@@ -208,5 +315,22 @@ public class PaintCanvas : MonoBehaviour
         }
         texture.SetPixels(pixels);
         texture.Apply();
+    }
+
+    public void SaveDrawing()
+    {
+        if (texture == null) return;
+
+        Texture2D saved = new Texture2D(textureWidth, textureHeight, TextureFormat.RGB24, false);
+        saved.SetPixels(texture.GetPixels());
+        saved.Apply();
+
+        byte[] imageBytes = saved.EncodeToPNG();
+        Destroy(saved);
+
+        string path = GetSlotPath(currentSlot);
+        File.WriteAllBytes(path, imageBytes);
+
+        Debug.Log($"Desen salvat in SLOT {currentSlot} la: {path}");
     }
 }
