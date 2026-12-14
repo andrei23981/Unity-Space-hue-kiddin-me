@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aea56eca51ae9914895abb7e91b93bb0, type: 3}
   m_Name: Lesson01Lines
   m_EditorClassIdentifier: Assembly-CSharp::LessonData
-  lessonTitle: 
+  lessonTitle: Level 1 - Lines
   introText: 
-  bulletPoints: 
-  diagramImage: {fileID: 0}
+  bulletPoints: "\u2022 marks should be continuous and unbroken\r\n\r\n\u2022 marks
+    should flow smoothly\r\n\r\n\u2022 marks must maintain a consistent trajectory"
+  diagramImage: {fileID: 3073004111582470070, guid: 0bbdc0887d78cea48a824a95e2b750e5, type: 3}
