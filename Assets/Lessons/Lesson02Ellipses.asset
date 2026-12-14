@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aea56eca51ae9914895abb7e91b93bb0, type: 3}
   m_Name: Lesson02Ellipses
   m_EditorClassIdentifier: Assembly-CSharp::LessonData
-  lessonTitle: 
+  lessonTitle: Level 1 - Ellipses
   introText: 
   bulletPoints: 
   diagramImage: {fileID: 0}
