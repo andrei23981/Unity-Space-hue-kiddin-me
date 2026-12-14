@@ -657,7 +657,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99f61c8b7dd8187478e4646d16d2a1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintInteractable
-  lessonSceneName: Test_LessonUI
+  lessonSceneName: lvl1LinesUI
   quadID: Quad1
   interactDistance: 3
   viewDistance: 2
@@ -1147,7 +1147,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99f61c8b7dd8187478e4646d16d2a1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintInteractable
-  lessonSceneName: Test_LessonUI
+  lessonSceneName: lvl1BoxesUi
   quadID: Quad3
   interactDistance: 3
   viewDistance: 2
@@ -2027,7 +2027,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99f61c8b7dd8187478e4646d16d2a1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintInteractable
-  lessonSceneName: Test_LessonUI
+  lessonSceneName: lvl1EllipsesUI
   quadID: Quad2
   interactDistance: 3
   viewDistance: 2
