@@ -544,6 +544,7 @@ GameObject:
   - component: {fileID: 108113720573351793}
   - component: {fileID: 4143931368577794282}
   - component: {fileID: 5506247873951427815}
+  - component: {fileID: 5639509536690970492}
   m_Layer: 5
   m_Name: Lesson Panel
   m_TagString: Untagged
@@ -615,6 +616,22 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5639509536690970492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6276068785290100522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4b98424d45842f49bf02183232fca6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LessonUIManager
+  titleText: {fileID: 3269666385725018586}
+  introText: {fileID: 0}
+  tipsText: {fileID: 2719974620365953691}
+  diagramImage: {fileID: 3089140628932118880}
 --- !u!1 &6502951947798283694
 GameObject:
   m_ObjectHideFlags: 0
