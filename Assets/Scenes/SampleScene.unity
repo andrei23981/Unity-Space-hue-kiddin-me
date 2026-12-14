@@ -530,6 +530,8 @@ MonoBehaviour:
   interactDistance: 3.5
   loadOnStart: 1
   interactPromptUI: {fileID: 0}
+  evaluationReference: {fileID: 2800000, guid: 0bbdc0887d78cea48a824a95e2b750e5, type: 3}
+  evaluationExercise: Draw smooth, straight, unbroken lines. Use only the long line at the bottom as the target example. Judge straightness and visible continuity. Do not require endpoint dots or an exact count or length.
 --- !u!1 &527537040
 GameObject:
   m_ObjectHideFlags: 0
@@ -1548,6 +1550,8 @@ MonoBehaviour:
   interactDistance: 3.5
   loadOnStart: 1
   interactPromptUI: {fileID: 0}
+  evaluationReference: {fileID: 2800000, guid: f6f81eb455e7933468175f4ac6f44070, type: 3}
+  evaluationExercise: Draw a box like the solid outline in the diagram on the right. Judge joined corners, roughly vertical upright edges, and each set of receding edges aiming toward its own vanishing point. Do not require dots, dashed guides, or hidden edges.
 --- !u!64 &1292574655
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2274,6 +2278,8 @@ MonoBehaviour:
   interactDistance: 3.5
   loadOnStart: 1
   interactPromptUI: {fileID: 0}
+  evaluationReference: {fileID: 2800000, guid: b3de414472c1b6b42a4db83c6af0af47, type: 3}
+  evaluationExercise: Draw smooth, closed ellipses with different widths, as in the four closed shapes on the left. Judge the closed rounded contours and variation in width. Do not require exact angles, labels, or the vertical line at the far right.
 --- !u!64 &1864022404
 MeshCollider:
   m_ObjectHideFlags: 0
