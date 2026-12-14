@@ -716,12 +716,13 @@ RectTransform:
   - {fileID: 1007981499}
   - {fileID: 1494055364}
   - {fileID: 1629737999}
-  - {fileID: 1830884826}
+  - {fileID: 1832153668}
+  - {fileID: 1572190619}
   m_Father: {fileID: 2124990434}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 505, y: 0}
+  m_AnchoredPosition: {x: -3, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1408384651
