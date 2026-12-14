@@ -657,8 +657,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99f61c8b7dd8187478e4646d16d2a1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintInteractable
+  lessonSceneName: Test_LessonUI
   interactDistance: 3
   viewDistance: 2
+  paintCanvas: {fileID: 0}
   paintMenuUI: {fileID: 1729920669}
   interactPromptUI: {fileID: 1906102139}
   cameraController: {fileID: 0}
@@ -1143,8 +1145,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99f61c8b7dd8187478e4646d16d2a1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintInteractable
+  lessonSceneName: LessonScene
   interactDistance: 3
   viewDistance: 2
+  paintCanvas: {fileID: 0}
   paintMenuUI: {fileID: 1600585821}
   interactPromptUI: {fileID: 1057085159}
   cameraController: {fileID: 0}
@@ -2019,8 +2023,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99f61c8b7dd8187478e4646d16d2a1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintInteractable
+  lessonSceneName: LessonScene
   interactDistance: 3
   viewDistance: 2
+  paintCanvas: {fileID: 0}
   paintMenuUI: {fileID: 1828724146}
   interactPromptUI: {fileID: 725455010}
   cameraController: {fileID: 0}
