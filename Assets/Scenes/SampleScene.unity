@@ -659,13 +659,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99f61c8b7dd8187478e4646d16d2a1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintInteractable
-  lessonSceneName: Test_LessonUI
+  lessonSceneName: lvl1LinesUI
+  quadID: Quad1
   interactDistance: 3
   viewDistance: 2
-  paintCanvas: {fileID: 0}
-  paintMenuUI: {fileID: 1729920669}
-  interactPromptUI: {fileID: 1906102139}
+  assignedCanvas: {fileID: 2088082145}
+  paintCanvas: {fileID: 725338962}
   cameraController: {fileID: 0}
+  colorWheelChildName: ColorWheel
+  pressFChildName: Start Painting
 --- !u!114 &725338962
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1147,13 +1149,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99f61c8b7dd8187478e4646d16d2a1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintInteractable
-  lessonSceneName: LessonScene
+  lessonSceneName: lvl1BoxesUi
+  quadID: Quad3
   interactDistance: 3
   viewDistance: 2
-  paintCanvas: {fileID: 0}
-  paintMenuUI: {fileID: 1600585821}
-  interactPromptUI: {fileID: 1057085159}
+  assignedCanvas: {fileID: 1163536332}
+  paintCanvas: {fileID: 1050876562}
   cameraController: {fileID: 0}
+  colorWheelChildName: ColorWheel
+  pressFChildName: Start Painting
 --- !u!114 &1050876562
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2027,13 +2031,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99f61c8b7dd8187478e4646d16d2a1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintInteractable
-  lessonSceneName: LessonScene
+  lessonSceneName: lvl1EllipsesUI
+  quadID: Quad2
   interactDistance: 3
   viewDistance: 2
-  paintCanvas: {fileID: 0}
-  paintMenuUI: {fileID: 1828724146}
-  interactPromptUI: {fileID: 725455010}
+  assignedCanvas: {fileID: 1910526908}
+  paintCanvas: {fileID: 1813351576}
   cameraController: {fileID: 0}
+  colorWheelChildName: ColorWheel
+  pressFChildName: Start Painting
 --- !u!114 &1813351576
 MonoBehaviour:
   m_ObjectHideFlags: 0
