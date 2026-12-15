@@ -36,18 +36,23 @@ public class EvaluationFlowController : MonoBehaviour
         string error = null;
         try
         {
+            Debug.Log("[Evaluare] Se pregateste cererea catre model.", this);
             using (activeRequest = CreateRequest(ClefEvaluator.CreatePayload(reference, drawing, exercise)))
             {
                 await Awaitable.FromAsyncOperation(activeRequest.SendWebRequest());
+                Debug.Log($"[Evaluare] Cerere terminata: HTTP {activeRequest.responseCode}, {activeRequest.result}.", this);
                 if (activeRequest.result != UnityWebRequest.Result.Success)
                     throw new InvalidOperationException(
                         $"Evaluarea a esuat (HTTP {activeRequest.responseCode}): {activeRequest.error}");
 
                 LastResult = ClefEvaluator.ReadResult(activeRequest.downloadHandler.text);
+                Debug.Log("[Evaluare] Raspunsul modelului a fost interpretat cu succes.", this);
             }
         }
         catch (Exception exception)
         {
+            if (!cancelled)
+                Debug.LogWarning($"[Evaluare] Eroare: {exception.GetType().Name}.", this);
             error = exception.Message;
         }
         finally
