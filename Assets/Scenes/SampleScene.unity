@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 330585548}
   - component: {fileID: 330585549}
   m_Layer: 0
-  m_Name: Main Camera
+  m_Name: Main Camera Player
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -823,10 +823,12 @@ MonoBehaviour:
   lessonSceneName: lvl1LinesUI
   quadID: Quad1
   interactDistance: 3
-  viewDistance: 2
+  requireLookingAtObject: 1
+  viewAngle: 60
+  playerTransform: {fileID: 395562216}
+  mainCam: {fileID: 330585545}
   assignedCanvas: {fileID: 2088082145}
   paintCanvas: {fileID: 725338962}
-  cameraController: {fileID: 0}
   colorWheelChildName: ColorWheel
   pressFChildName: Start Painting
 --- !u!114 &725338962
@@ -1553,10 +1555,12 @@ MonoBehaviour:
   lessonSceneName: lvl1BoxesUi
   quadID: Quad3
   interactDistance: 3
-  viewDistance: 2
+  requireLookingAtObject: 0
+  viewAngle: 60
+  playerTransform: {fileID: 0}
+  mainCam: {fileID: 0}
   assignedCanvas: {fileID: 1163536332}
   paintCanvas: {fileID: 1050876562}
-  cameraController: {fileID: 0}
   colorWheelChildName: ColorWheel
   pressFChildName: Start Painting
 --- !u!114 &1050876562
@@ -2493,10 +2497,12 @@ MonoBehaviour:
   lessonSceneName: lvl1EllipsesUI
   quadID: Quad2
   interactDistance: 3
-  viewDistance: 2
+  requireLookingAtObject: 0
+  viewAngle: 60
+  playerTransform: {fileID: 0}
+  mainCam: {fileID: 0}
   assignedCanvas: {fileID: 1910526908}
   paintCanvas: {fileID: 1813351576}
-  cameraController: {fileID: 0}
   colorWheelChildName: ColorWheel
   pressFChildName: Start Painting
 --- !u!114 &1813351576
