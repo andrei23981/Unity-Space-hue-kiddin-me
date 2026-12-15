@@ -161,6 +161,7 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Cinemachine;
 using System.Collections;
 
 public class PaintInteractable : MonoBehaviour
@@ -188,6 +189,7 @@ public class PaintInteractable : MonoBehaviour
     private GameObject colorWheelUI;
     private GameObject pressFTextUI;
     private bool isDrawingMode = false;
+    private static (string QuadID, Vector3 Position, Quaternion Rotation)? returnPose;
 
     public static PaintCanvas activePaintCanvas;
 
@@ -214,6 +216,16 @@ public class PaintInteractable : MonoBehaviour
         if (pressFTextUI != null)
             pressFTextUI.SetActive(false);
 
+        if (returnPose is { } pose && pose.QuadID == quadID && playerTransform != null)
+        {
+            var controller = playerTransform.GetComponent<CharacterController>();
+            bool wasEnabled = controller != null && controller.enabled;
+            if (wasEnabled) controller.enabled = false;
+            playerTransform.SetPositionAndRotation(pose.Position, pose.Rotation);
+            if (wasEnabled) controller.enabled = true;
+            returnPose = null;
+        }
+
         if (SceneFlowManager.startDrawingOnLoad &&
             SceneFlowManager.targetQuadID == quadID)
         {
@@ -238,18 +250,8 @@ public class PaintInteractable : MonoBehaviour
 
         if (isDrawingMode)
         {
-            float distance = Vector3.Distance(
-                playerTransform.position,
-                transform.position
-            );
-
-            if (distance > interactDistance * 2f)
-            {
-                ToggleDrawingMode(false);
-                return;
-            }
-
-            if (Keyboard.current.fKey.wasPressedThisFrame ||
+            if (Vector3.Distance(playerTransform.position, transform.position) > interactDistance * 2f ||
+                Keyboard.current.fKey.wasPressedThisFrame ||
                 Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 ToggleDrawingMode(false);
@@ -273,6 +275,7 @@ public class PaintInteractable : MonoBehaviour
 
         if (canInteract && Keyboard.current.fKey.wasPressedThisFrame)
         {
+            returnPose = (quadID, playerTransform.position, playerTransform.rotation);
             SceneFlowManager.OpenLessonScene(lessonSceneName, quadID);
         }
     }
@@ -311,6 +314,19 @@ public class PaintInteractable : MonoBehaviour
         {
             paintCanvas.canDraw = isDrawingMode;
             paintCanvas.SetBoardVisible(isDrawingMode);
+        }
+
+        if (mainCam != null)
+        {
+            var brain = mainCam.GetComponent<CinemachineBrain>();
+            if (brain != null)
+                brain.enabled = !active;
+
+            if (active)
+            {
+                mainCam.transform.position = transform.position - transform.forward * 2f;
+                mainCam.transform.rotation = Quaternion.LookRotation(transform.forward, Vector3.up);
+            }
         }
 
         if (isDrawingMode)

@@ -7,19 +7,21 @@ using TMPro;
 [RequireComponent(typeof(MeshRenderer))]
 public class FrameDisplay : MonoBehaviour
 {
+    private const string ApplyPrompt = "Press E to apply";
+
     [Header("Setari Slot & Distanta")]
     [Min(1)]
     public int slotIndex = 1;
     public float interactDistance = 5.0f;
     public bool loadOnStart = true;
-    public Texture2D evaluationReference;
+    public Sprite evaluationReference;
     [SerializeField, TextArea] private string evaluationExercise;
 
     [Header("Referinte UI")]
     public GameObject interactPromptUI;
 
     private MeshRenderer meshRenderer;
-    private Camera mainCam;
+    private Transform playerTransform;
     private EvaluationFlowController evaluationFlow;
     private TextMeshPro scoreText;
     private int evaluationSlot;
@@ -28,6 +30,19 @@ public class FrameDisplay : MonoBehaviour
     {
         meshRenderer = GetComponent<MeshRenderer>();
         evaluationSlot = slotIndex;
+
+        if (evaluationReference == null)
+        {
+            string lessonPath = evaluationSlot switch
+            {
+                1 => "Lessons/Lesson01Lines",
+                2 => "Lessons/Lesson02Ellipses",
+                3 => "Lessons/Lesson03boxes",
+                _ => null
+            };
+            if (lessonPath != null)
+                evaluationReference = Resources.Load<LessonData>(lessonPath)?.diagramImage;
+        }
     }
 
     void OnEnable()
@@ -73,7 +88,7 @@ public class FrameDisplay : MonoBehaviour
 
     void Start()
     {
-        mainCam = Camera.main;
+        playerTransform = FindAnyObjectByType<PlayerMovement>()?.transform;
         if (interactPromptUI != null)
             interactPromptUI.SetActive(false);
 
@@ -85,26 +100,17 @@ public class FrameDisplay : MonoBehaviour
 
     void Update()
     {
-        if (PaintInteractable.activePaintCanvas != null)
-        {
-            if (interactPromptUI != null)
-                interactPromptUI.SetActive(false);
-            return;
-        }
-
-        if (mainCam == null)
-            mainCam = Camera.main;
-
-        if (mainCam == null || Keyboard.current == null)
-            return;
-
-        float dist = Vector3.Distance(mainCam.transform.position, transform.position);
-        bool isNear = dist <= interactDistance;
+        bool canInteract = PaintInteractable.activePaintCanvas == null &&
+            playerTransform != null && Keyboard.current != null &&
+            Vector3.Distance(playerTransform.position, transform.position) <= interactDistance;
 
         if (interactPromptUI != null)
-            interactPromptUI.SetActive(isNear);
+            interactPromptUI.SetActive(canInteract);
 
-        if (!isNear || (evaluationFlow != null && evaluationFlow.IsEvaluating)) return;
+        if (scoreText != null && (string.IsNullOrEmpty(scoreText.text) || scoreText.text == ApplyPrompt))
+            scoreText.text = canInteract ? ApplyPrompt : "";
+
+        if (!canInteract || (evaluationFlow != null && evaluationFlow.IsEvaluating)) return;
 
         // Apasa E ca sa afisezi slotul asignat acestui tablou
         if (Keyboard.current.eKey.wasPressedThisFrame)
@@ -141,14 +147,17 @@ public class FrameDisplay : MonoBehaviour
 
         Texture2D drawing = LoadDrawingFromSlot(slotIndex);
         if (drawing == null || evaluationReference == null || slotIndex != evaluationSlot)
+        {
+            Debug.LogWarning($"[Evaluare] {name}: evaluare omisa. Desen incarcat: {drawing != null}; referinta: {evaluationReference != null}; slot: {slotIndex}; slot asteptat: {evaluationSlot}.", this);
             return;
+        }
 
         scoreText.text = "Se evalueaza...";
         // PNG-ul incarcat este ARGB32; evaluatorul cere RGB24.
         var evaluationDrawing = new Texture2D(drawing.width, drawing.height, TextureFormat.RGB24, false);
         evaluationDrawing.SetPixels(drawing.GetPixels());
         evaluationDrawing.Apply();
-        evaluationFlow.Evaluate(evaluationReference, evaluationDrawing, evaluationExercise);
+        evaluationFlow.Evaluate(evaluationReference.texture, evaluationDrawing, evaluationExercise);
         Destroy(evaluationDrawing);
     }
 

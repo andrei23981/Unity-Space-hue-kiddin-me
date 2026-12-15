@@ -22,10 +22,23 @@ public class PlayerMovement : MonoBehaviour
         cameraTransform = Camera.main.transform;
     }
 
+    private void Start() => LockCursor();
+
     private void Update()
     {
+        if (Cursor.lockState != CursorLockMode.Locked &&
+            PaintInteractable.activePaintCanvas == null &&
+            Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            LockCursor();
+
         Move();
         ApplyGravity();
+    }
+
+    private void LockCursor()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     private void Move()
