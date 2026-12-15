@@ -291,6 +291,9 @@ public class PaintInteractable : MonoBehaviour
 
     public void ToggleDrawingMode(bool active)
     {
+        if (!active && isDrawingMode && paintCanvas != null)
+            paintCanvas.SaveDrawing();
+
         isDrawingMode = active;
 
         if (active)

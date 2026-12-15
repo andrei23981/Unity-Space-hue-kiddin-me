@@ -12,13 +12,13 @@ public class EvaluationFlowController : MonoBehaviour
 
     public bool IsEvaluating => activeRequest != null;
     public ClefEvaluator.EvaluationResult LastResult { get; private set; }
-    public bool Passed => LastResult != null && !LastResult.IsRejected && LastResult.Score >= passingScore;
+    public bool Passed => LastResult != null && LastResult.IsGradable && LastResult.Score >= passingScore;
 
     public event Action<ClefEvaluator.EvaluationResult> EvaluationCompleted;
     public event Action<string> EvaluationFailed;
 
     /* Trimite cele doua imagini si anunta rezultatul sau eroarea primita. */
-    public async void Evaluate(Texture2D reference, Texture2D drawing)
+    public async void Evaluate(Texture2D reference, Texture2D drawing, string exercise = null)
     {
         if (IsEvaluating)
         {
@@ -36,7 +36,7 @@ public class EvaluationFlowController : MonoBehaviour
         string error = null;
         try
         {
-            using (activeRequest = CreateRequest(ClefEvaluator.CreatePayload(reference, drawing)))
+            using (activeRequest = CreateRequest(ClefEvaluator.CreatePayload(reference, drawing, exercise)))
             {
                 await Awaitable.FromAsyncOperation(activeRequest.SendWebRequest());
                 if (activeRequest.result != UnityWebRequest.Result.Success)

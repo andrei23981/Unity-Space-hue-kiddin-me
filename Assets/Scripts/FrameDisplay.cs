@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.IO;
+using System.Globalization;
+using TMPro;
 
 [RequireComponent(typeof(MeshRenderer))]
 public class FrameDisplay : MonoBehaviour
@@ -10,16 +12,63 @@ public class FrameDisplay : MonoBehaviour
     public int slotIndex = 1;
     public float interactDistance = 5.0f;
     public bool loadOnStart = true;
+    public Texture2D evaluationReference;
+    [SerializeField, TextArea] private string evaluationExercise;
 
     [Header("Referinte UI")]
     public GameObject interactPromptUI;
 
     private MeshRenderer meshRenderer;
     private Camera mainCam;
+    private EvaluationFlowController evaluationFlow;
+    private TextMeshPro scoreText;
+    private int evaluationSlot;
 
     void Awake()
     {
         meshRenderer = GetComponent<MeshRenderer>();
+        evaluationSlot = slotIndex;
+    }
+
+    void OnEnable()
+    {
+        if (evaluationReference == null)
+            return;
+
+        evaluationFlow = GetComponent<EvaluationFlowController>();
+        if (evaluationFlow == null)
+            evaluationFlow = gameObject.AddComponent<EvaluationFlowController>();
+
+        if (scoreText == null)
+        {
+            // Text fix in lume, fara scalarea ramei.
+            scoreText = new GameObject("EvaluationScore").AddComponent<TextMeshPro>();
+            scoreText.transform.rotation = transform.rotation;
+            Bounds bounds = meshRenderer.bounds;
+            scoreText.transform.position = new Vector3(bounds.center.x, bounds.min.y - 0.3f, bounds.center.z)
+                - transform.forward * 0.02f;
+            scoreText.transform.SetParent(transform, true);
+            scoreText.rectTransform.sizeDelta = new Vector2(4f, 0.5f);
+            scoreText.fontSize = 3f;
+            scoreText.fontStyle = FontStyles.Bold;
+            scoreText.alignment = TextAlignmentOptions.Center;
+            scoreText.color = Color.white;
+        }
+
+        scoreText.text = evaluationFlow.IsEvaluating ? "Se evalueaza..." : "";
+        evaluationFlow.EvaluationCompleted += OnEvaluationCompleted;
+        evaluationFlow.EvaluationFailed += OnEvaluationFailed;
+    }
+
+    void OnDisable()
+    {
+        if (evaluationFlow == null)
+            return;
+
+        evaluationFlow.EvaluationCompleted -= OnEvaluationCompleted;
+        evaluationFlow.EvaluationFailed -= OnEvaluationFailed;
+        if (scoreText != null)
+            scoreText.text = "";
     }
 
     void Start()
@@ -55,12 +104,13 @@ public class FrameDisplay : MonoBehaviour
         if (interactPromptUI != null)
             interactPromptUI.SetActive(isNear);
 
-        if (!isNear) return;
+        if (!isNear || (evaluationFlow != null && evaluationFlow.IsEvaluating)) return;
 
         // Apasa E ca sa afisezi slotul asignat acestui tablou
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
-            ApplyDrawingFromSlot(slotIndex);
+            PlaceDrawing();
+            return;
         }
 
         // Rasfoieste prin toate sloturile salvate cu Sagetile Stanga / Dreapta
@@ -80,18 +130,63 @@ public class FrameDisplay : MonoBehaviour
 
     public void ApplyDrawingFromSlot(int slot)
     {
+        LoadDrawingFromSlot(slot);
+    }
+
+    // Evaluam doar plasarea cu E a slotului acestei lectii.
+    private void PlaceDrawing()
+    {
+        if (evaluationFlow != null && evaluationFlow.IsEvaluating)
+            return;
+
+        Texture2D drawing = LoadDrawingFromSlot(slotIndex);
+        if (drawing == null || evaluationReference == null || slotIndex != evaluationSlot)
+            return;
+
+        scoreText.text = "Se evalueaza...";
+        // PNG-ul incarcat este ARGB32; evaluatorul cere RGB24.
+        var evaluationDrawing = new Texture2D(drawing.width, drawing.height, TextureFormat.RGB24, false);
+        evaluationDrawing.SetPixels(drawing.GetPixels());
+        evaluationDrawing.Apply();
+        evaluationFlow.Evaluate(evaluationReference, evaluationDrawing, evaluationExercise);
+        Destroy(evaluationDrawing);
+    }
+
+    private Texture2D LoadDrawingFromSlot(int slot)
+    {
+        if (evaluationFlow != null && evaluationFlow.IsEvaluating)
+            return null;
+
+        if (scoreText != null)
+            scoreText.text = "";
         slotIndex = Mathf.Max(1, slot);
         string path = PaintCanvas.GetSlotPath(slotIndex);
 
         if (!File.Exists(path))
         {
             Debug.LogWarning($"Nu exista niciun desen salvat in Slotul {slotIndex}!");
-            return;
+            if (scoreText != null)
+                scoreText.text = "Desen indisponibil";
+            return null;
         }
 
-        byte[] pngBytes = File.ReadAllBytes(path);
-        Texture2D tex = new Texture2D(2, 2);
-        tex.LoadImage(pngBytes);
+        Texture2D tex = null;
+        try
+        {
+            byte[] pngBytes = File.ReadAllBytes(path);
+            tex = new Texture2D(2, 2);
+            if (!tex.LoadImage(pngBytes))
+                throw new InvalidDataException();
+        }
+        catch (System.Exception)
+        {
+            if (tex != null)
+                Destroy(tex);
+            if (scoreText != null)
+                scoreText.text = "Desen invalid";
+            Debug.LogWarning($"Desenul din Slotul {slotIndex} nu poate fi incarcat.");
+            return null;
+        }
 
         Material mat = meshRenderer.material;
         mat.SetTexture("_BaseMap", tex);
@@ -100,5 +195,23 @@ public class FrameDisplay : MonoBehaviour
         mat.color = Color.white;
 
         Debug.Log($"Tabloul {gameObject.name} afiseaza acum Slotul {slotIndex}!");
+        return tex;
+    }
+
+    private void OnEvaluationCompleted(ClefEvaluator.EvaluationResult result)
+    {
+        scoreText.text = result.MainError switch
+        {
+            "inappropriate_content" => "Desen respins",
+            "blank" => "Desen gol",
+            "unassessable" => "Evaluare neconcludenta",
+            _ => result.Score.ToString("0.0", CultureInfo.InvariantCulture) + " / 10"
+        };
+    }
+
+    private void OnEvaluationFailed(string error)
+    {
+        // Nu afisam detalii despre configurare sau credentiale.
+        scoreText.text = "Evaluarea a esuat";
     }
 }
