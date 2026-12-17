@@ -29,3 +29,17 @@ Assets/Scripts/Evaluation/
 | :--- | :--- |
 | **`ClefEvaluator.cs`** | Include structurile de date JSON, convertește desenul de pe canvas în Base64, apelează API-ul `clef-flash` de la Cloudflare prin `UnityWebRequest` și returnează scorul (0–100). |
 | **`EvaluationFlowController.cs`** | Leagă evaluarea de UI-ul jocului: verifică dacă scorul atinge pragul de trecere și direcționează jucătorul spre *Salvare lucrare* sau reluarea desenului. |
+
+## Evaluarea în versiunea actuală a jocului
+
+Modelul `clef-flash` primește imaginea de referință, desenul jucătorului și cerința lecției, dacă este disponibilă. Notează doar desenul jucătorului. Bifele, X-urile și liniile ajutătoare din referință sunt indicii. Micile imperfecțiuni sunt acceptate.
+
+| Criteriu | Pondere | Ce verifică |
+| --- | ---: | --- |
+| Completitudine | 30% | Cât din ce s-a cerut apare în desen. |
+| Formă și structură | 50% | Cât de bine se recunosc formele și relațiile dintre părți. |
+| Traseu | 20% | Cât de line și continue sunt liniile sau contururile. |
+
+Modelul dă un scor de la **0 la 4** pentru fiecare criteriu. Unity îl combină cu celelalte scoruri într-o notă de la **1 la 10**. De exemplu, scorurile **4, 3 și 3** dau **8,43**, afișat în joc ca **8.4 / 10**.
+
+O pânză goală este detectată înainte de trimitere. Desenele respinse sau evaluările neconcludente nu primesc notă. Jocul afișează nota fără sfaturi; fluxul cu agent RL descris mai sus nu este folosit în versiunea actuală.
