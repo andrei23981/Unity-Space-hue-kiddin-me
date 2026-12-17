@@ -163,6 +163,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.Cinemachine;
 using System.Collections;
+using TMPro;
 
 public class PaintInteractable : MonoBehaviour
 {
@@ -181,13 +182,15 @@ public class PaintInteractable : MonoBehaviour
     public Camera mainCam;
     public Canvas assignedCanvas;
     public PaintCanvas paintCanvas;
+    public FrameDisplay displayFrame;
 
     [Header("Canvas Children")]
     public string colorWheelChildName = "ColorWheel";
     public string pressFChildName = "Start Painting";
 
     private GameObject colorWheelUI;
-    private GameObject pressFTextUI;
+    private TMP_Text pressFTextUI;
+    private string paintPrompt;
     private bool isDrawingMode = false;
     private static (string QuadID, Vector3 Position, Quaternion Rotation)? returnPose;
 
@@ -207,14 +210,17 @@ public class PaintInteractable : MonoBehaviour
             if (cw != null) colorWheelUI = cw.gameObject;
 
             Transform pf = assignedCanvas.transform.Find(pressFChildName);
-            if (pf != null) pressFTextUI = pf.gameObject;
+            if (pf != null) pressFTextUI = pf.GetComponent<TMP_Text>();
         }
 
         if (colorWheelUI != null)
             colorWheelUI.SetActive(false);
 
         if (pressFTextUI != null)
-            pressFTextUI.SetActive(false);
+        {
+            paintPrompt = pressFTextUI.text;
+            pressFTextUI.gameObject.SetActive(false);
+        }
 
         if (returnPose is { } pose && pose.QuadID == quadID && playerTransform != null)
         {
@@ -268,10 +274,15 @@ public class PaintInteractable : MonoBehaviour
         bool isNear = dist <= interactDistance;
         bool isLooking = !requireLookingAtObject || IsLookingAtObject();
 
-        bool canInteract = isNear && isLooking;
+        bool canInteract = activePaintCanvas == null && isNear && isLooking;
 
         if (pressFTextUI != null)
-            pressFTextUI.SetActive(canInteract);
+        {
+            bool showApply = displayFrame != null && displayFrame.CanApplyFrom(playerTransform.position) &&
+                (!canInteract || Vector3.Distance(playerTransform.position, displayFrame.transform.position) < dist);
+            pressFTextUI.text = showApply ? "Press <color=#FFFF00>E</color> to apply" : paintPrompt;
+            pressFTextUI.gameObject.SetActive(showApply || canInteract);
+        }
 
         if (canInteract && Keyboard.current.fKey.wasPressedThisFrame)
         {
@@ -308,7 +319,7 @@ public class PaintInteractable : MonoBehaviour
             colorWheelUI.SetActive(isDrawingMode);
 
         if (pressFTextUI != null)
-            pressFTextUI.SetActive(false);
+            pressFTextUI.gameObject.SetActive(false);
 
         if (paintCanvas != null)
         {

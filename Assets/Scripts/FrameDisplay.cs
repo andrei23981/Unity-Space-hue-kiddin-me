@@ -7,8 +7,6 @@ using TMPro;
 [RequireComponent(typeof(MeshRenderer))]
 public class FrameDisplay : MonoBehaviour
 {
-    private const string ApplyPrompt = "Press E to apply";
-
     [Header("Setari Slot & Distanta")]
     [Min(1)]
     public int slotIndex = 1;
@@ -98,19 +96,20 @@ public class FrameDisplay : MonoBehaviour
         }
     }
 
+    public bool CanApplyFrom(Vector3 playerPosition) =>
+        isActiveAndEnabled && PaintInteractable.activePaintCanvas == null &&
+        (evaluationFlow == null || !evaluationFlow.IsEvaluating) &&
+        Vector3.Distance(playerPosition, transform.position) <= interactDistance;
+
     void Update()
     {
-        bool canInteract = PaintInteractable.activePaintCanvas == null &&
-            playerTransform != null && Keyboard.current != null &&
-            Vector3.Distance(playerTransform.position, transform.position) <= interactDistance;
+        bool canInteract = playerTransform != null && Keyboard.current != null &&
+            CanApplyFrom(playerTransform.position);
 
         if (interactPromptUI != null)
             interactPromptUI.SetActive(canInteract);
 
-        if (scoreText != null && (string.IsNullOrEmpty(scoreText.text) || scoreText.text == ApplyPrompt))
-            scoreText.text = canInteract ? ApplyPrompt : "";
-
-        if (!canInteract || (evaluationFlow != null && evaluationFlow.IsEvaluating)) return;
+        if (!canInteract) return;
 
         // Apasa E ca sa afisezi slotul asignat acestui tablou
         if (Keyboard.current.eKey.wasPressedThisFrame)

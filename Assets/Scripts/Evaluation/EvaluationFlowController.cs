@@ -36,17 +36,24 @@ public class EvaluationFlowController : MonoBehaviour
         string error = null;
         try
         {
-            Debug.Log("[Evaluare] Se pregateste cererea catre model.", this);
-            using (activeRequest = CreateRequest(ClefEvaluator.CreatePayload(reference, drawing, exercise)))
+            if (ClefEvaluator.IsBlankDrawing(drawing))
             {
-                await Awaitable.FromAsyncOperation(activeRequest.SendWebRequest());
-                Debug.Log($"[Evaluare] Cerere terminata: HTTP {activeRequest.responseCode}, {activeRequest.result}.", this);
-                if (activeRequest.result != UnityWebRequest.Result.Success)
-                    throw new InvalidOperationException(
-                        $"Evaluarea a esuat (HTTP {activeRequest.responseCode}): {activeRequest.error}");
+                LastResult = new ClefEvaluator.EvaluationResult { MainError = "blank" };
+            }
+            else
+            {
+                Debug.Log("[Evaluare] Se pregateste cererea catre model.", this);
+                using (activeRequest = CreateRequest(ClefEvaluator.CreatePayload(reference, drawing, exercise)))
+                {
+                    await Awaitable.FromAsyncOperation(activeRequest.SendWebRequest());
+                    Debug.Log($"[Evaluare] Cerere terminata: HTTP {activeRequest.responseCode}, {activeRequest.result}.", this);
+                    if (activeRequest.result != UnityWebRequest.Result.Success)
+                        throw new InvalidOperationException(
+                            $"Evaluarea a esuat (HTTP {activeRequest.responseCode}): {activeRequest.error}");
 
-                LastResult = ClefEvaluator.ReadResult(activeRequest.downloadHandler.text);
-                Debug.Log("[Evaluare] Raspunsul modelului a fost interpretat cu succes.", this);
+                    LastResult = ClefEvaluator.ReadResult(activeRequest.downloadHandler.text);
+                    Debug.Log("[Evaluare] Raspunsul modelului a fost interpretat cu succes.", this);
+                }
             }
         }
         catch (Exception exception)
